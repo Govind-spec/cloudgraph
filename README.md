@@ -118,7 +118,7 @@ Behind the escalation rules are **61 techniques**, such as attaching a policy to
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   snap[(Snapshot of<br>an environment)] --> eval[Evaluate policies<br>yes, no, or yes if ...]
   eval --> attack[Explore what each<br>identity can turn into]
   attack -->|the state has changed,<br>so ask again| eval

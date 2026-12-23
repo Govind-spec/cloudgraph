@@ -1,0 +1,4844 @@
+{
+  "format": "cloudgraph/v1",
+  "name": "Larkspur Pay",
+  "asOf": "2026-12-01T09:00:00Z",
+  "region": "us-east-1",
+  "organization": {
+    "id": "o-larkspurpay",
+    "managementAccountId": "111111111111",
+    "policies": [
+      {
+        "id": "p-FullAWSAccess",
+        "name": "FullAWSAccess",
+        "type": "SERVICE_CONTROL_POLICY",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Full",
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-baseline",
+        "name": "organization-baseline",
+        "type": "SERVICE_CONTROL_POLICY",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "StayInOrganization",
+              "Effect": "Deny",
+              "Action": "organizations:LeaveOrganization",
+              "Resource": "*"
+            },
+            {
+              "Sid": "ProtectDetection",
+              "Effect": "Deny",
+              "Action": [
+                "cloudtrail:StopLogging",
+                "cloudtrail:DeleteTrail",
+                "cloudtrail:PutEventSelectors",
+                "guardduty:DeleteDetector",
+                "guardduty:UpdateDetector",
+                "config:StopConfigurationRecorder",
+                "config:DeleteConfigurationRecorder"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-production",
+        "name": "production-guardrails",
+        "type": "SERVICE_CONTROL_POLICY",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "NoLongTermCredentials",
+              "Effect": "Deny",
+              "Action": [
+                "iam:CreateUser",
+                "iam:CreateAccessKey",
+                "iam:CreateLoginProfile"
+              ],
+              "Resource": "*"
+            },
+            {
+              "Sid": "ApprovedRegions",
+              "Effect": "Deny",
+              "Action": [
+                "ec2:*",
+                "lambda:*",
+                "rds:*",
+                "ecs:*",
+                "sagemaker:*"
+              ],
+              "Resource": "*",
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:RequestedRegion": [
+                    "us-east-1",
+                    "eu-west-1"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-data-perimeter",
+        "name": "data-perimeter",
+        "type": "RESOURCE_CONTROL_POLICY",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "OrganizationIdentitiesOnly",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": "*",
+              "Condition": {
+                "StringNotEqualsIfExists": {
+                  "aws:PrincipalOrgID": "o-larkspurpay"
+                },
+                "BoolIfExists": {
+                  "aws:PrincipalIsAWSService": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "id": "r-lark",
+      "name": "Root",
+      "policies": [
+        "p-FullAWSAccess",
+        "p-baseline"
+      ],
+      "accounts": [
+        {
+          "id": "111111111111",
+          "policies": [
+            "p-FullAWSAccess"
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "ou-lark-security",
+          "name": "Security",
+          "policies": [
+            "p-FullAWSAccess"
+          ],
+          "accounts": [
+            {
+              "id": "222222222222",
+              "policies": [
+                "p-FullAWSAccess"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ou-lark-platform",
+          "name": "Platform",
+          "policies": [
+            "p-FullAWSAccess"
+          ],
+          "accounts": [
+            {
+              "id": "333333333333",
+              "policies": [
+                "p-FullAWSAccess"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ou-lark-production",
+          "name": "Production",
+          "policies": [
+            "p-FullAWSAccess",
+            "p-production"
+          ],
+          "accounts": [
+            {
+              "id": "444444444444",
+              "policies": [
+                "p-FullAWSAccess"
+              ]
+            },
+            {
+              "id": "555555555555",
+              "policies": [
+                "p-FullAWSAccess",
+                "p-data-perimeter"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ou-lark-development",
+          "name": "Development",
+          "policies": [
+            "p-FullAWSAccess"
+          ],
+          "accounts": [
+            {
+              "id": "666666666666",
+              "policies": [
+                "p-FullAWSAccess"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "accounts": [
+    {
+      "id": "111111111111",
+      "name": "management",
+      "environment": "management",
+      "authorizationDetails": {
+        "UserDetailList": [
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::111111111111:user/break-glass",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [
+              {
+                "Key": "purpose",
+                "Value": "emergency access"
+              }
+            ],
+            "UserName": "break-glass",
+            "UserId": "AIDASIMJ6WPQRAMUDU3WNAR",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": []
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::111111111111:user/finance-export",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "finance-export",
+            "UserId": "AIDASIMJTUNMBO5RSEA4RHL",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "read-billing-reports",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "ReadReports",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-billing-reports",
+                        "arn:aws:s3:::larkspur-billing-reports/*"
+                      ]
+                    },
+                    {
+                      "Sid": "Costs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ce:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          }
+        ],
+        "GroupDetailList": [],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::111111111111:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_1111c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_1111c1d2e3f4a5b6",
+            "RoleId": "AROASIMAMCXSGCQUAM7BLNE",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::111111111111:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::111111111111:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::111111111111:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIMOIJ3FIKFP5B6QYKZ",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::111111111111:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIMTRCRZRLO44RNKZY5",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 2,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIM4XYM3PBLCIWFM2G4",
+            "Arn": "arn:aws:iam::111111111111:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          }
+        ]
+      },
+      "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\nbreak-glass,arn:aws:iam::111111111111:user/break-glass,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A\nfinance-export,arn:aws:iam::111111111111:user/finance-export,2025-10-27T09:00:00+00:00,false,false,true,2026-10-01T09:00:00+00:00,2026-12-01T09:00:00+00:00,false,N/A,N/A",
+      "resources": [
+        {
+          "arn": "arn:aws:s3:::larkspur-billing-reports",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "internal"
+        }
+      ]
+    },
+    {
+      "id": "222222222222",
+      "name": "security",
+      "environment": "security",
+      "authorizationDetails": {
+        "UserDetailList": [
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::222222222222:user/siem-forwarder",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "siem-forwarder",
+            "UserId": "AIDASIMTDDEUXKHO5PN2FPW",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "read-log-archive",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "ReadLogs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-log-archive",
+                        "arn:aws:s3:::larkspur-log-archive/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          }
+        ],
+        "GroupDetailList": [],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::222222222222:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_2222c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_2222c1d2e3f4a5b6",
+            "RoleId": "AROASIMG3PWF5VWGCXFZXMF",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::222222222222:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::222222222222:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::222222222222:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIM2P3HPT5Z76I6SW5B",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::222222222222:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIMXOP6HKYSEDQQ42UI",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::222222222222:role/security-analyst",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::222222222222:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "security-analyst",
+            "RoleId": "AROASIMQDIGWBZHWVROLWGT",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::222222222222:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "audit-every-account",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "AssumeAudit",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::*:role/SecurityAuditReadOnly"
+                    }
+                  ]
+                }
+              },
+              {
+                "PolicyName": "read-logs",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "ReadLogs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-log-archive",
+                        "arn:aws:s3:::larkspur-log-archive/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::222222222222:role/incident-responder",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "incident-responder",
+            "RoleId": "AROASIMRXZEGEPCEPZGD6ZL",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::222222222222:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "enter-accounts",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "AssumeResponse",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::*:role/IncidentResponse",
+                      "Condition": {
+                        "Bool": {
+                          "aws:MultiFactorAuthPresent": "true"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::222222222222:role/guardduty-notifier",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "guardduty-notifier",
+            "RoleId": "AROASIMENQUGPDVGHSO5X4Y",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "notify",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Notify",
+                      "Effect": "Allow",
+                      "Action": "sns:Publish",
+                      "Resource": "arn:aws:sns:us-east-1:222222222222:security-alerts"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIMANAKTBWHNJWNNBHD",
+            "Arn": "arn:aws:iam::222222222222:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 2,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          }
+        ]
+      },
+      "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\nsiem-forwarder,arn:aws:iam::222222222222:user/siem-forwarder,2025-10-27T09:00:00+00:00,false,false,true,2025-10-15T09:00:00+00:00,2026-12-01T09:00:00+00:00,false,N/A,N/A",
+      "resources": [
+        {
+          "arn": "arn:aws:s3:::larkspur-log-archive",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "OrganizationTrail",
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "cloudtrail.amazonaws.com"
+                },
+                "Action": "s3:PutObject",
+                "Resource": "arn:aws:s3:::larkspur-log-archive/*",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:SourceOrgID": "o-larkspurpay"
+                  }
+                }
+              }
+            ]
+          },
+          "blockPublicAccess": true,
+          "sensitivity": "internal"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:222222222222:function:guardduty-notifier",
+          "policy": null,
+          "role": "arn:aws:iam::222222222222:role/guardduty-notifier"
+        },
+        {
+          "arn": "arn:aws:sns:us-east-1:222222222222:security-alerts",
+          "policy": null,
+          "type": "sns:topic",
+          "name": "security-alerts"
+        }
+      ]
+    },
+    {
+      "id": "333333333333",
+      "name": "shared-services",
+      "environment": "shared",
+      "authorizationDetails": {
+        "UserDetailList": [
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::333333333333:user/ci-legacy",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "ci-legacy",
+            "UserId": "AIDASIMCXJPWJ3BXVU5J3EY",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "push-images",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Login",
+                      "Effect": "Allow",
+                      "Action": "ecr:GetAuthorizationToken",
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Push",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ecr:BatchCheckLayerAvailability",
+                        "ecr:PutImage",
+                        "ecr:InitiateLayerUpload",
+                        "ecr:UploadLayerPart",
+                        "ecr:CompleteLayerUpload"
+                      ],
+                      "Resource": "arn:aws:ecr:us-east-1:333333333333:repository/payments-api"
+                    }
+                  ]
+                }
+              },
+              {
+                "PolicyName": "assume-deploy-role",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Deploy",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::444444444444:role/deploy/payments-deploy"
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          }
+        ],
+        "GroupDetailList": [],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::333333333333:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_3333c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_3333c1d2e3f4a5b6",
+            "RoleId": "AROASIMGEFZTZZGADFBQLCK",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::333333333333:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::333333333333:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::333333333333:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIMD4ERHNUTKNEOF5UB",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::333333333333:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIMNFNLHBTBXGNG4IGJ",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::333333333333:role/github-actions-deploy",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "github-actions-deploy",
+            "RoleId": "AROASIMBGDOIKFLNB3N56LE",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::333333333333:oidc-provider/token.actions.githubusercontent.com"
+                  },
+                  "Action": "sts:AssumeRoleWithWebIdentity",
+                  "Condition": {
+                    "StringEquals": {
+                      "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                    },
+                    "StringLike": {
+                      "token.actions.githubusercontent.com:sub": "repo:larkspurpay*"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "push-images",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Login",
+                      "Effect": "Allow",
+                      "Action": "ecr:GetAuthorizationToken",
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Push",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ecr:BatchCheckLayerAvailability",
+                        "ecr:PutImage",
+                        "ecr:InitiateLayerUpload",
+                        "ecr:UploadLayerPart",
+                        "ecr:CompleteLayerUpload"
+                      ],
+                      "Resource": "arn:aws:ecr:us-east-1:333333333333:repository/payments-api"
+                    }
+                  ]
+                }
+              },
+              {
+                "PolicyName": "assume-deploy-roles",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Deploy",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": [
+                        "arn:aws:iam::444444444444:role/deploy/payments-deploy",
+                        "arn:aws:iam::666666666666:role/deploy/payments-deploy"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::333333333333:role/github-actions-docs",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "github-actions-docs",
+            "RoleId": "AROASIM2DIZHTZQK4PLM4EH",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::333333333333:oidc-provider/token.actions.githubusercontent.com"
+                  },
+                  "Action": "sts:AssumeRoleWithWebIdentity",
+                  "Condition": {
+                    "StringEquals": {
+                      "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                      "token.actions.githubusercontent.com:sub": "repo:larkspurpay/docs:ref:refs/heads/main"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "publish-docs",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Publish",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:PutObject",
+                        "s3:DeleteObject"
+                      ],
+                      "Resource": "arn:aws:s3:::larkspur-developer-docs/*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::333333333333:role/image-scanner",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "image-scanner",
+            "RoleId": "AROASIMMSAO4BS74P5JIYWO",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "scan",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Read",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ecr:DescribeImages",
+                        "ecr:BatchGetImage",
+                        "ecr:GetDownloadUrlForLayer"
+                      ],
+                      "Resource": "arn:aws:ecr:us-east-1:333333333333:repository/payments-api"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIM3XPE75ZQXYQ2F2E3",
+            "Arn": "arn:aws:iam::333333333333:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          }
+        ]
+      },
+      "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\nci-legacy,arn:aws:iam::333333333333:user/ci-legacy,2025-10-27T09:00:00+00:00,false,false,true,2024-09-19T09:00:00+00:00,2026-11-19T09:00:00+00:00,false,N/A,N/A",
+      "resources": [
+        {
+          "arn": "arn:aws:ecr:us-east-1:333333333333:repository/payments-api",
+          "policy": null,
+          "type": "ecr:repository",
+          "name": "payments-api images"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-developer-docs",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "Website",
+                "Effect": "Allow",
+                "Principal": "*",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::larkspur-developer-docs/*"
+              }
+            ]
+          },
+          "blockPublicAccess": false,
+          "sensitivity": "public"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:333333333333:function:image-scanner",
+          "policy": null,
+          "role": "arn:aws:iam::333333333333:role/image-scanner"
+        }
+      ],
+      "lastAccessed": {
+        "arn:aws:iam::333333333333:role/github-actions-deploy": {
+          "actions": {
+            "sts:AssumeRole": "2026-11-30T09:00:00+00:00",
+            "ecr:GetAuthorizationToken": "2026-12-01T09:00:00+00:00",
+            "ecr:PutImage": "2026-12-01T09:00:00+00:00",
+            "ecr:InitiateLayerUpload": "2026-12-01T09:00:00+00:00",
+            "ecr:UploadLayerPart": "2026-12-01T09:00:00+00:00",
+            "ecr:CompleteLayerUpload": "2026-12-01T09:00:00+00:00",
+            "ecr:BatchCheckLayerAvailability": "2026-12-01T09:00:00+00:00"
+          },
+          "resources": {
+            "sts:AssumeRole": [
+              "arn:aws:iam::444444444444:role/deploy/payments-deploy",
+              "arn:aws:iam::666666666666:role/deploy/payments-deploy"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::333333333333:role/github-actions-docs": {
+          "actions": {
+            "s3:PutObject": "2026-11-28T09:00:00+00:00",
+            "s3:DeleteObject": "2026-11-28T09:00:00+00:00"
+          },
+          "uncertain": []
+        }
+      }
+    },
+    {
+      "id": "444444444444",
+      "name": "payments-prod",
+      "environment": "production",
+      "authorizationDetails": {
+        "UserDetailList": [],
+        "GroupDetailList": [],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::444444444444:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_4444c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_4444c1d2e3f4a5b6",
+            "RoleId": "AROASIMQSCKSGM3QXZFKF7S",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::444444444444:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::444444444444:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIM5ZJH2YZ6VZNDJFKY",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::444444444444:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIMNV3QU42I7X3BZHPO",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/IncidentResponse",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "IncidentResponse",
+            "RoleId": "AROASIMZL56MPWT7LUIHA6I",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/incident-responder"
+                  },
+                  "Action": "sts:AssumeRole",
+                  "Condition": {
+                    "Bool": {
+                      "aws:MultiFactorAuthPresent": "true"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-10-15T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/payments-api-task",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "payments-api-task",
+            "RoleId": "AROASIMY5T25S7H2GZVEU2W",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ecs-tasks.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "payments-api",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Tokens",
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:GetItem",
+                        "dynamodb:PutItem",
+                        "dynamodb:Query",
+                        "dynamodb:UpdateItem"
+                      ],
+                      "Resource": "arn:aws:dynamodb:us-east-1:444444444444:table/card-tokens"
+                    },
+                    {
+                      "Sid": "ProcessorKey",
+                      "Effect": "Allow",
+                      "Action": "secretsmanager:GetSecretValue",
+                      "Resource": "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/card-processor-api-key-Ab12Cd"
+                    },
+                    {
+                      "Sid": "Receipts",
+                      "Effect": "Allow",
+                      "Action": "s3:PutObject",
+                      "Resource": "arn:aws:s3:::larkspur-receipts/*"
+                    },
+                    {
+                      "Sid": "Settlement",
+                      "Effect": "Allow",
+                      "Action": "sqs:SendMessage",
+                      "Resource": "arn:aws:sqs:us-east-1:444444444444:settlement-events"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/ledger-batch-task",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "ledger-batch-task",
+            "RoleId": "AROASIMUNH3UCGXUOELVSWV",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ecs-tasks.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "ledger-batch",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Ledger",
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:Query",
+                        "dynamodb:BatchWriteItem",
+                        "dynamodb:Scan"
+                      ],
+                      "Resource": "arn:aws:dynamodb:us-east-1:444444444444:table/ledger"
+                    },
+                    {
+                      "Sid": "Statements",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:PutObject",
+                        "s3:GetObject"
+                      ],
+                      "Resource": "arn:aws:s3:::larkspur-merchant-statements/*"
+                    },
+                    {
+                      "Sid": "Database",
+                      "Effect": "Allow",
+                      "Action": "secretsmanager:GetSecretValue",
+                      "Resource": "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/ledger-db-credentials-Ef34Gh"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/receipt-webhook",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "receipt-webhook",
+            "RoleId": "AROASIMQ2UEWGSOBMQBXM2U",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "receipt-storage",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Storage",
+                      "Effect": "Allow",
+                      "Action": "s3:*",
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": "arn:aws:logs:us-east-1:444444444444:log-group:/aws/lambda/receipt-webhook:*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/payments-cfn-exec",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "payments-cfn-exec",
+            "RoleId": "AROASIMF2S7PW4G5PE23KJ6",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudformation.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/deploy/",
+            "Arn": "arn:aws:iam::444444444444:role/deploy/payments-deploy",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "payments-deploy",
+            "RoleId": "AROASIMTEKRX63ASXBOCNAF",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": [
+                      "arn:aws:iam::333333333333:role/github-actions-deploy",
+                      "arn:aws:iam::333333333333:user/ci-legacy"
+                    ]
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "deploy",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Stacks",
+                      "Effect": "Allow",
+                      "Action": [
+                        "cloudformation:CreateStack",
+                        "cloudformation:UpdateStack",
+                        "cloudformation:DescribeStacks",
+                        "cloudformation:DescribeStackEvents"
+                      ],
+                      "Resource": "arn:aws:cloudformation:us-east-1:444444444444:stack/payments-*"
+                    },
+                    {
+                      "Sid": "ExecutionRole",
+                      "Effect": "Allow",
+                      "Action": "iam:PassRole",
+                      "Resource": "arn:aws:iam::444444444444:role/payments-cfn-exec"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/ops-bastion",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "ops-bastion",
+            "RoleId": "AROASIMBZV7NM4LG45ZABBO",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ec2.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "bastion-tools",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Agent",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ssmmessages:CreateControlChannel",
+                        "ssmmessages:CreateDataChannel",
+                        "ssmmessages:OpenControlChannel",
+                        "ssmmessages:OpenDataChannel",
+                        "ssm:UpdateInstanceInformation"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Tables",
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:Query",
+                        "dynamodb:Scan",
+                        "dynamodb:GetItem"
+                      ],
+                      "Resource": "arn:aws:dynamodb:us-east-1:444444444444:table/*"
+                    },
+                    {
+                      "Sid": "Exports",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-cardholder-exports",
+                        "arn:aws:s3:::larkspur-cardholder-exports/*"
+                      ]
+                    },
+                    {
+                      "Sid": "DatabaseLogin",
+                      "Effect": "Allow",
+                      "Action": "secretsmanager:GetSecretValue",
+                      "Resource": "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::444444444444:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SupportEngineer_4444c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::444444444444:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_SupportEngineer_4444c1d2e3f4a5b6",
+            "RoleId": "AROASIMMLY4DIKJOYW4GMEN",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::444444444444:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "support-tools",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Shell",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ssm:StartSession",
+                        "ssm:TerminateSession",
+                        "ssm:ResumeSession"
+                      ],
+                      "Resource": [
+                        "arn:aws:ec2:us-east-1:444444444444:instance/*",
+                        "arn:aws:ssm:us-east-1:444444444444:session/${aws:username}-*"
+                      ]
+                    },
+                    {
+                      "Sid": "Uploads",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-support-uploads",
+                        "arn:aws:s3:::larkspur-support-uploads/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::444444444444:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_ReadOnly_4444c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::444444444444:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_ReadOnly_4444c1d2e3f4a5b6",
+            "RoleId": "AROASIMCOET7I2P2AWHAWJG",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::444444444444:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/db-maintenance",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "db-maintenance",
+            "RoleId": "AROASIMG574FLJCH2PN3QSS",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "snapshot-rotation",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Snapshots",
+                      "Effect": "Allow",
+                      "Action": [
+                        "rds:CreateDBClusterSnapshot",
+                        "rds:DeleteDBClusterSnapshot",
+                        "rds:ModifyDBClusterSnapshotAttribute",
+                        "rds:DescribeDBClusterSnapshots"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Clusters",
+                      "Effect": "Allow",
+                      "Action": [
+                        "rds:DeleteDBCluster",
+                        "rds:ModifyDBCluster",
+                        "rds:DescribeDBClusters"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/vendor-monitoring",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::444444444444:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "vendor-monitoring",
+            "RoleId": "AROASIMTQ5QF2YNAPP52J5X",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::777777777777:root"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "collect-artifacts",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Artifacts",
+                      "Effect": "Allow",
+                      "Action": "s3:GetObject",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/vendor-cost-reports",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "vendor-cost-reports",
+            "RoleId": "AROASIMUYFXLYCNU6JZKHC4",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::777777777777:root"
+                  },
+                  "Action": "sts:AssumeRole",
+                  "Condition": {
+                    "StringEquals": {
+                      "sts:ExternalId": "larkspur-7f3c9e"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "costs",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Costs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ce:GetCostAndUsage",
+                        "ce:GetCostForecast"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/datacenter-migration",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "PowerUserAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/PowerUserAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "datacenter-migration",
+            "RoleId": "AROASIMOEK5HQRNAG4RSXSB",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::888888888888:root"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "pass-roles",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "PassAnyRole",
+                      "Effect": "Allow",
+                      "Action": "iam:PassRole",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2025-10-09T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/service-role-factory",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "service-role-factory",
+            "RoleId": "AROASIMG7ZTWB6KZ3NGWHFG",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "create-bounded-roles",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "CreateBounded",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:CreateRole",
+                        "iam:PutRolePolicy",
+                        "iam:AttachRolePolicy"
+                      ],
+                      "Resource": "arn:aws:iam::444444444444:role/svc-*",
+                      "Condition": {
+                        "StringEquals": {
+                          "iam:PermissionsBoundary": "arn:aws:iam::444444444444:policy/workload-boundary"
+                        }
+                      }
+                    },
+                    {
+                      "Sid": "Trust",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:UpdateAssumeRolePolicy",
+                        "iam:TagRole"
+                      ],
+                      "Resource": "arn:aws:iam::444444444444:role/svc-*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/svc-notifications",
+            "AttachedManagedPolicies": [],
+            "PermissionsBoundary": {
+              "PermissionsBoundaryType": "Policy",
+              "PermissionsBoundaryArn": "arn:aws:iam::444444444444:policy/workload-boundary"
+            },
+            "Tags": [
+              {
+                "Key": "team",
+                "Value": "notifications"
+              }
+            ],
+            "RoleName": "svc-notifications",
+            "RoleId": "AROASIMEZKY3G3O3OX3W7ND",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ecs-tasks.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "access",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Queue",
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage"
+                      ],
+                      "Resource": "arn:aws:sqs:us-east-1:444444444444:notifications-*"
+                    },
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": "logs:PutLogEvents",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/svc-fx-rates",
+            "AttachedManagedPolicies": [],
+            "PermissionsBoundary": {
+              "PermissionsBoundaryType": "Policy",
+              "PermissionsBoundaryArn": "arn:aws:iam::444444444444:policy/workload-boundary"
+            },
+            "Tags": [
+              {
+                "Key": "team",
+                "Value": "fx-rates"
+              }
+            ],
+            "RoleName": "svc-fx-rates",
+            "RoleId": "AROASIMKLAFTCBCAG4RK5AK",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ecs-tasks.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "access",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Queue",
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage"
+                      ],
+                      "Resource": "arn:aws:sqs:us-east-1:444444444444:fx-rates-*"
+                    },
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": "logs:PutLogEvents",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/svc-refunds",
+            "AttachedManagedPolicies": [],
+            "PermissionsBoundary": {
+              "PermissionsBoundaryType": "Policy",
+              "PermissionsBoundaryArn": "arn:aws:iam::444444444444:policy/workload-boundary"
+            },
+            "Tags": [
+              {
+                "Key": "team",
+                "Value": "refunds"
+              }
+            ],
+            "RoleName": "svc-refunds",
+            "RoleId": "AROASIM32EYWHF7NG4VHZK4",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ecs-tasks.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "access",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Queue",
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage"
+                      ],
+                      "Resource": "arn:aws:sqs:us-east-1:444444444444:refunds-*"
+                    },
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": "logs:PutLogEvents",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/reconciliation-report",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "reconciliation-report",
+            "RoleId": "AROASIMLFBLJQOJFO2XEVQW",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "read-exports",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Exports",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-cardholder-exports",
+                        "arn:aws:s3:::larkspur-cardholder-exports/*",
+                        "arn:aws:s3:::larkspur-merchant-statements/*"
+                      ]
+                    },
+                    {
+                      "Sid": "Keys",
+                      "Effect": "Allow",
+                      "Action": "kms:Decrypt",
+                      "Resource": "arn:aws:kms:us-east-1:444444444444:key/*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::444444444444:role/platform-automation",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "platform-automation",
+            "RoleId": "AROASIMZLNHRAVWIWYHS4VS",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "manage-observability",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Observability",
+                      "Effect": "Allow",
+                      "Action": [
+                        "cloudtrail:*",
+                        "guardduty:*",
+                        "cloudwatch:*",
+                        "logs:*",
+                        "config:*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 3,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIMDSPM56V4LUPARMHO",
+            "Arn": "arn:aws:iam::444444444444:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 4,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "PowerUserAccess",
+            "PolicyId": "ANPASIMJHXXJWIDGTES5NDY",
+            "Arn": "arn:aws:iam::aws:policy/PowerUserAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "NotAction": [
+                        "iam:*",
+                        "organizations:*",
+                        "account:*"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "account:GetAccountInformation",
+                        "account:GetPrimaryEmail",
+                        "account:ListRegions",
+                        "iam:CreateServiceLinkedRole",
+                        "iam:DeleteServiceLinkedRole",
+                        "iam:ListRoles",
+                        "organizations:DescribeEffectivePolicy",
+                        "organizations:DescribeOrganization"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "workload-boundary",
+            "PolicyId": "ANPASIM2K3OK3UCYDX2RZHF",
+            "Arn": "arn:aws:iam::444444444444:policy/workload-boundary",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 0,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "WorkloadServices",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject",
+                        "dynamodb:*Item",
+                        "dynamodb:Query",
+                        "sqs:*Message",
+                        "logs:*",
+                        "secretsmanager:GetSecretValue"
+                      ],
+                      "Resource": "*",
+                      "Condition": {
+                        "StringEquals": {
+                          "aws:ResourceTag/team": "${aws:PrincipalTag/team}"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [
+        {
+          "arn": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "Administration",
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::444444444444:root"
+                },
+                "Action": [
+                  "kms:Create*",
+                  "kms:Describe*",
+                  "kms:Enable*",
+                  "kms:List*",
+                  "kms:Put*",
+                  "kms:Update*",
+                  "kms:Revoke*",
+                  "kms:Get*",
+                  "kms:TagResource",
+                  "kms:ScheduleKeyDeletion"
+                ],
+                "Resource": "*"
+              },
+              {
+                "Sid": "Workloads",
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": [
+                    "arn:aws:iam::444444444444:role/payments-api-task",
+                    "arn:aws:iam::444444444444:role/ledger-batch-task",
+                    "arn:aws:iam::444444444444:role/ops-bastion"
+                  ]
+                },
+                "Action": [
+                  "kms:Decrypt",
+                  "kms:GenerateDataKey"
+                ],
+                "Resource": "*"
+              }
+            ]
+          },
+          "type": "kms:key",
+          "name": "payments-data key",
+          "sensitivity": "restricted"
+        },
+        {
+          "arn": "arn:aws:dynamodb:us-east-1:444444444444:table/card-tokens",
+          "policy": null,
+          "name": "card-tokens",
+          "sensitivity": "restricted",
+          "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001"
+        },
+        {
+          "arn": "arn:aws:dynamodb:us-east-1:444444444444:table/ledger",
+          "policy": null,
+          "name": "ledger",
+          "sensitivity": "confidential",
+          "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-merchant-statements",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "confidential",
+          "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-cardholder-exports",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "restricted",
+          "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-receipts",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "confidential"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-support-uploads",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "TemporaryDownload",
+                "Effect": "Allow",
+                "Principal": "*",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::larkspur-support-uploads/*"
+              }
+            ]
+          },
+          "blockPublicAccess": false,
+          "sensitivity": "confidential"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-partner-feeds",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "WithinOrganization",
+                "Effect": "Allow",
+                "Principal": "*",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::larkspur-partner-feeds/*",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalOrgID": "o-larkspurpay"
+                  }
+                }
+              }
+            ]
+          },
+          "blockPublicAccess": false,
+          "sensitivity": "confidential"
+        },
+        {
+          "arn": "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/card-processor-api-key-Ab12Cd",
+          "policy": null,
+          "name": "payments/card-processor-api-key",
+          "sensitivity": "restricted",
+          "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/11111111-aaaa-4bbb-8ccc-000000000001"
+        },
+        {
+          "arn": "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/ledger-db-credentials-Ef34Gh",
+          "policy": null,
+          "name": "payments/ledger-db-credentials",
+          "sensitivity": "restricted"
+        },
+        {
+          "arn": "arn:aws:rds:us-east-1:444444444444:cluster:payments-ledger",
+          "policy": null,
+          "type": "rds:cluster",
+          "name": "payments-ledger",
+          "sensitivity": "restricted"
+        },
+        {
+          "arn": "arn:aws:sqs:us-east-1:444444444444:settlement-events",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "PartnerConsumer",
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::888888888888:root"
+                },
+                "Action": [
+                  "sqs:ReceiveMessage",
+                  "sqs:DeleteMessage",
+                  "sqs:GetQueueAttributes"
+                ],
+                "Resource": "arn:aws:sqs:us-east-1:444444444444:settlement-events"
+              }
+            ]
+          },
+          "type": "sqs:queue",
+          "name": "settlement-events",
+          "sensitivity": "confidential"
+        },
+        {
+          "arn": "arn:aws:ecs:us-east-1:444444444444:task/payments/payments-api",
+          "policy": null,
+          "type": "ecs:task",
+          "name": "payments-api",
+          "role": "arn:aws:iam::444444444444:role/payments-api-task",
+          "internetFacing": true
+        },
+        {
+          "arn": "arn:aws:ecs:us-east-1:444444444444:task/payments/ledger-batch",
+          "policy": null,
+          "type": "ecs:task",
+          "name": "ledger-batch",
+          "role": "arn:aws:iam::444444444444:role/ledger-batch-task"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:444444444444:function:receipt-webhook",
+          "policy": null,
+          "role": "arn:aws:iam::444444444444:role/receipt-webhook",
+          "internetFacing": true
+        },
+        {
+          "arn": "arn:aws:cloudformation:us-east-1:444444444444:stack/payments-api/1",
+          "policy": null,
+          "type": "cloudformation:stack",
+          "name": "payments-api stack",
+          "role": "arn:aws:iam::444444444444:role/payments-cfn-exec"
+        },
+        {
+          "arn": "arn:aws:ec2:us-east-1:444444444444:instance/i-0a1b2c3d4e5f60001",
+          "policy": null,
+          "type": "ec2:instance",
+          "name": "ops-bastion host",
+          "role": "arn:aws:iam::444444444444:role/ops-bastion",
+          "tags": {
+            "Name": "ops-bastion"
+          }
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:444444444444:function:snapshot-rotation",
+          "policy": null,
+          "role": "arn:aws:iam::444444444444:role/db-maintenance"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:444444444444:function:service-role-factory",
+          "policy": null,
+          "role": "arn:aws:iam::444444444444:role/service-role-factory"
+        },
+        {
+          "arn": "arn:aws:ecs:us-east-1:444444444444:task/payments/notifications",
+          "policy": null,
+          "type": "ecs:task",
+          "name": "notifications",
+          "role": "arn:aws:iam::444444444444:role/svc-notifications",
+          "tags": {
+            "team": "notifications"
+          }
+        },
+        {
+          "arn": "arn:aws:ecs:us-east-1:444444444444:task/payments/fx-rates",
+          "policy": null,
+          "type": "ecs:task",
+          "name": "fx-rates",
+          "role": "arn:aws:iam::444444444444:role/svc-fx-rates",
+          "tags": {
+            "team": "fx-rates"
+          }
+        },
+        {
+          "arn": "arn:aws:ecs:us-east-1:444444444444:task/payments/refunds",
+          "policy": null,
+          "type": "ecs:task",
+          "name": "refunds",
+          "role": "arn:aws:iam::444444444444:role/svc-refunds",
+          "tags": {
+            "team": "refunds"
+          }
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:444444444444:function:reconciliation-report",
+          "policy": null,
+          "role": "arn:aws:iam::444444444444:role/reconciliation-report"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:444444444444:function:platform-automation",
+          "policy": null,
+          "role": "arn:aws:iam::444444444444:role/platform-automation"
+        }
+      ],
+      "lastAccessed": {
+        "arn:aws:iam::444444444444:role/payments-api-task": {
+          "actions": {
+            "dynamodb:GetItem": "2026-11-30T09:00:00+00:00",
+            "dynamodb:PutItem": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-30T09:00:00+00:00",
+            "secretsmanager:GetSecretValue": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-12-01T09:00:00+00:00",
+            "sqs:SendMessage": "2026-12-01T09:00:00+00:00"
+          },
+          "resources": {
+            "dynamodb:GetItem": [
+              "arn:aws:dynamodb:us-east-1:444444444444:table/card-tokens"
+            ],
+            "dynamodb:PutItem": [
+              "arn:aws:dynamodb:us-east-1:444444444444:table/card-tokens"
+            ],
+            "dynamodb:Query": [
+              "arn:aws:dynamodb:us-east-1:444444444444:table/card-tokens"
+            ],
+            "secretsmanager:GetSecretValue": [
+              "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/card-processor-api-key-Ab12Cd"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/ledger-batch-task": {
+          "actions": {
+            "dynamodb:Query": "2026-11-30T09:00:00+00:00",
+            "dynamodb:BatchWriteItem": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-12-01T09:00:00+00:00",
+            "secretsmanager:GetSecretValue": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "dynamodb:Query": [
+              "arn:aws:dynamodb:us-east-1:444444444444:table/ledger"
+            ],
+            "dynamodb:BatchWriteItem": [
+              "arn:aws:dynamodb:us-east-1:444444444444:table/ledger"
+            ],
+            "secretsmanager:GetSecretValue": [
+              "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/ledger-db-credentials-Ef34Gh"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/receipt-webhook": {
+          "actions": {
+            "s3:PutObject": "2026-11-30T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "logs:CreateLogStream": "2026-12-01T09:00:00+00:00",
+            "logs:PutLogEvents": "2026-12-01T09:00:00+00:00"
+          },
+          "resources": {
+            "s3:PutObject": [
+              "arn:aws:s3:::larkspur-receipts"
+            ],
+            "s3:GetObject": [
+              "arn:aws:s3:::larkspur-receipts"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/payments-cfn-exec": {
+          "actions": {
+            "ecs:UpdateService": "2026-11-29T09:00:00+00:00",
+            "ecs:DescribeServices": "2026-11-29T09:00:00+00:00",
+            "lambda:UpdateFunctionConfiguration": "2026-11-29T09:00:00+00:00",
+            "lambda:GetFunctionConfiguration": "2026-11-29T09:00:00+00:00",
+            "dynamodb:DescribeTable": "2026-11-29T09:00:00+00:00",
+            "dynamodb:UpdateTable": "2026-11-29T09:00:00+00:00",
+            "s3:PutBucketTagging": "2026-11-29T09:00:00+00:00",
+            "s3:PutLifecycleConfiguration": "2026-11-29T09:00:00+00:00",
+            "logs:CreateLogGroup": "2026-11-29T09:00:00+00:00",
+            "logs:PutRetentionPolicy": "2026-11-29T09:00:00+00:00",
+            "sqs:GetQueueAttributes": "2026-11-29T09:00:00+00:00",
+            "sqs:TagQueue": "2026-11-29T09:00:00+00:00",
+            "elasticloadbalancing:ModifyListener": "2026-11-29T09:00:00+00:00",
+            "elasticloadbalancing:DescribeListeners": "2026-11-29T09:00:00+00:00"
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/deploy/payments-deploy": {
+          "actions": {
+            "cloudformation:UpdateStack": "2026-11-30T09:00:00+00:00",
+            "cloudformation:DescribeStacks": "2026-12-01T09:00:00+00:00",
+            "cloudformation:DescribeStackEvents": "2026-12-01T09:00:00+00:00",
+            "iam:PassRole": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "cloudformation:UpdateStack": [
+              "arn:aws:cloudformation:us-east-1:444444444444:stack/payments-api/1"
+            ],
+            "iam:PassRole": [
+              "arn:aws:iam::444444444444:role/payments-cfn-exec"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/ops-bastion": {
+          "actions": {
+            "ssm:UpdateInstanceInformation": "2026-12-01T09:00:00+00:00",
+            "ssmmessages:OpenDataChannel": "2026-11-30T09:00:00+00:00",
+            "secretsmanager:GetSecretValue": "2026-11-22T09:00:00+00:00"
+          },
+          "resources": {
+            "secretsmanager:GetSecretValue": [
+              "arn:aws:secretsmanager:us-east-1:444444444444:secret:payments/ledger-db-credentials-Ef34Gh"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/db-maintenance": {
+          "actions": {
+            "rds:CreateDBClusterSnapshot": "2026-11-30T09:00:00+00:00",
+            "rds:DeleteDBClusterSnapshot": "2026-11-30T09:00:00+00:00",
+            "rds:DescribeDBClusterSnapshots": "2026-11-30T09:00:00+00:00",
+            "rds:DescribeDBClusters": "2026-11-30T09:00:00+00:00"
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/vendor-monitoring": {
+          "actions": {
+            "cloudwatch:GetMetricData": "2026-12-01T09:00:00+00:00",
+            "ec2:DescribeInstances": "2026-12-01T09:00:00+00:00",
+            "ecs:DescribeServices": "2026-12-01T09:00:00+00:00",
+            "rds:DescribeDBClusters": "2026-12-01T09:00:00+00:00"
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::444444444444:role/service-role-factory": {
+          "actions": {
+            "iam:CreateRole": "2026-11-20T09:00:00+00:00",
+            "iam:PutRolePolicy": "2026-11-20T09:00:00+00:00",
+            "iam:TagRole": "2026-11-20T09:00:00+00:00"
+          },
+          "uncertain": []
+        }
+      }
+    },
+    {
+      "id": "555555555555",
+      "name": "data-platform",
+      "environment": "production",
+      "authorizationDetails": {
+        "UserDetailList": [
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::555555555555:user/bi-dashboard",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "bi-dashboard",
+            "UserId": "AIDASIMGW75MZFRXRG7J6VV",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "queries",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Query",
+                      "Effect": "Allow",
+                      "Action": [
+                        "athena:StartQueryExecution",
+                        "athena:GetQueryExecution",
+                        "athena:GetQueryResults",
+                        "glue:GetTable",
+                        "glue:GetDatabase"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Curated",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-analytics-curated",
+                        "arn:aws:s3:::larkspur-analytics-curated/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          }
+        ],
+        "GroupDetailList": [],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::555555555555:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_5555c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_5555c1d2e3f4a5b6",
+            "RoleId": "AROASIMJ7UWBBEWD6VUTDU3",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::555555555555:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::555555555555:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::555555555555:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIMQN6C4JXWMBMTATKT",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::555555555555:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIMS4GEQP3BK5HUNC7O",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::555555555555:role/IncidentResponse",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "IncidentResponse",
+            "RoleId": "AROASIMAXJQ2TE25ABIWLEV",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/incident-responder"
+                  },
+                  "Action": "sts:AssumeRole",
+                  "Condition": {
+                    "Bool": {
+                      "aws:MultiFactorAuthPresent": "true"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-10-15T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/service-role/",
+            "Arn": "arn:aws:iam::555555555555:role/service-role/glue-etl",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "glue-etl",
+            "RoleId": "AROASIMLZ4FHNHVM54H3KJH",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "glue.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "etl",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Lake",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-*",
+                        "arn:aws:s3:::larkspur-*/*"
+                      ]
+                    },
+                    {
+                      "Sid": "Keys",
+                      "Effect": "Allow",
+                      "Action": [
+                        "kms:Decrypt",
+                        "kms:GenerateDataKey"
+                      ],
+                      "Resource": "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002"
+                    },
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": "logs:PutLogEvents",
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/service-role/",
+            "Arn": "arn:aws:iam::555555555555:role/service-role/sagemaker-execution",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "sagemaker-execution",
+            "RoleId": "AROASIMPRZP7RZUIG5SSWF3",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "sagemaker.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "notebooks",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Lake",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-*",
+                        "arn:aws:s3:::larkspur-*/*"
+                      ]
+                    },
+                    {
+                      "Sid": "Keys",
+                      "Effect": "Allow",
+                      "Action": "kms:Decrypt",
+                      "Resource": "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002"
+                    },
+                    {
+                      "Sid": "Models",
+                      "Effect": "Allow",
+                      "Action": [
+                        "sagemaker:CreateModel",
+                        "sagemaker:CreateEndpoint"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::555555555555:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_DataScientist_5555c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_DataScientist_5555c1d2e3f4a5b6",
+            "RoleId": "AROASIM3C54MU47MAR6I4LA",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::555555555555:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "notebooks",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Notebooks",
+                      "Effect": "Allow",
+                      "Action": [
+                        "sagemaker:CreateNotebookInstance",
+                        "sagemaker:CreatePresignedNotebookInstanceUrl",
+                        "sagemaker:StopNotebookInstance",
+                        "sagemaker:ListNotebookInstances"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "PassServiceRoles",
+                      "Effect": "Allow",
+                      "Action": "iam:PassRole",
+                      "Resource": "arn:aws:iam::555555555555:role/service-role/*"
+                    },
+                    {
+                      "Sid": "Curated",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-analytics-curated",
+                        "arn:aws:s3:::larkspur-analytics-curated/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::555555555555:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_DataEngineer_5555c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_DataEngineer_5555c1d2e3f4a5b6",
+            "RoleId": "AROASIMRJ4NW2BHPYQUV3HF",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::555555555555:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "pipelines",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Jobs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "glue:CreateJob",
+                        "glue:StartJobRun",
+                        "glue:GetJob",
+                        "glue:GetJobRun",
+                        "glue:UpdateJob"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "PassGlue",
+                      "Effect": "Allow",
+                      "Action": "iam:PassRole",
+                      "Resource": "arn:aws:iam::555555555555:role/service-role/glue-etl",
+                      "Condition": {
+                        "StringEquals": {
+                          "iam:PassedToService": "glue.amazonaws.com"
+                        }
+                      }
+                    },
+                    {
+                      "Sid": "Curated",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-analytics-curated",
+                        "arn:aws:s3:::larkspur-analytics-curated/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::555555555555:role/airflow-worker",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "data-pipeline-tools",
+                "PolicyArn": "arn:aws:iam::555555555555:policy/data-pipeline-tools"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "airflow-worker",
+            "RoleId": "AROASIM5TFPXIPO74YIZCD3",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "ec2.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 2,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIMYWT5H6QLIMO6ZSFZ",
+            "Arn": "arn:aws:iam::555555555555:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "data-pipeline-tools",
+            "PolicyId": "ANPASIMHXS4PISNIARHLBUG",
+            "Arn": "arn:aws:iam::555555555555:policy/data-pipeline-tools",
+            "Path": "/",
+            "DefaultVersionId": "v3",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Pipelines",
+                      "Effect": "Allow",
+                      "Action": [
+                        "glue:StartJobRun",
+                        "glue:GetJobRun",
+                        "glue:BatchStopJobRun",
+                        "states:StartExecution"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "PolicyRollback",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:SetDefaultPolicyVersion",
+                        "iam:GetPolicyVersion",
+                        "iam:ListPolicyVersions"
+                      ],
+                      "Resource": "arn:aws:iam::555555555555:policy/data-*"
+                    }
+                  ]
+                },
+                "VersionId": "v3",
+                "IsDefaultVersion": true
+              },
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Pipelines",
+                      "Effect": "Allow",
+                      "Action": [
+                        "glue:*",
+                        "states:*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v2",
+                "IsDefaultVersion": false
+              },
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": false
+              }
+            ]
+          }
+        ]
+      },
+      "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\nbi-dashboard,arn:aws:iam::555555555555:user/bi-dashboard,2025-10-27T09:00:00+00:00,false,false,true,2026-03-10T09:00:00+00:00,2026-12-01T09:00:00+00:00,false,N/A,N/A",
+      "resources": [
+        {
+          "arn": "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "EnableIAMPolicies",
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::555555555555:root"
+                },
+                "Action": "kms:*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "type": "kms:key",
+          "name": "customer-data key",
+          "sensitivity": "restricted"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-customer-360",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "restricted",
+          "kmsKey": "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-analytics-curated",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "internal"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-analytics-raw",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "confidential",
+          "kmsKey": "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-research-exchange",
+          "policy": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "Exchange",
+                "Effect": "Allow",
+                "Principal": "*",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::larkspur-research-exchange/*"
+              }
+            ]
+          },
+          "blockPublicAccess": false,
+          "sensitivity": "confidential"
+        },
+        {
+          "arn": "arn:aws:ec2:us-east-1:555555555555:instance/i-0a1b2c3d4e5f60002",
+          "policy": null,
+          "type": "ec2:instance",
+          "name": "airflow host",
+          "role": "arn:aws:iam::555555555555:role/airflow-worker"
+        }
+      ],
+      "lastAccessed": {
+        "arn:aws:iam::555555555555:role/service-role/glue-etl": {
+          "actions": {
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-30T09:00:00+00:00",
+            "s3:ListBucket": "2026-12-01T09:00:00+00:00",
+            "kms:Decrypt": "2026-11-30T09:00:00+00:00",
+            "kms:GenerateDataKey": "2026-12-01T09:00:00+00:00",
+            "logs:PutLogEvents": "2026-12-01T09:00:00+00:00"
+          },
+          "resources": {
+            "s3:GetObject": [
+              "arn:aws:s3:::larkspur-analytics-raw",
+              "arn:aws:s3:::larkspur-customer-360"
+            ],
+            "s3:PutObject": [
+              "arn:aws:s3:::larkspur-analytics-curated"
+            ],
+            "kms:Decrypt": [
+              "arn:aws:kms:us-east-1:555555555555:key/22222222-bbbb-4ccc-8ddd-000000000002"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::555555555555:role/service-role/sagemaker-execution": {
+          "actions": {
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-30T09:00:00+00:00",
+            "s3:ListBucket": "2026-11-29T09:00:00+00:00",
+            "sagemaker:CreateModel": "2026-11-11T09:00:00+00:00"
+          },
+          "resources": {
+            "s3:GetObject": [
+              "arn:aws:s3:::larkspur-analytics-curated"
+            ],
+            "s3:PutObject": [
+              "arn:aws:s3:::larkspur-analytics-curated"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::555555555555:role/airflow-worker": {
+          "actions": {
+            "glue:StartJobRun": "2026-12-01T09:00:00+00:00",
+            "glue:GetJobRun": "2026-12-01T09:00:00+00:00",
+            "states:StartExecution": "2026-11-25T09:00:00+00:00"
+          },
+          "uncertain": []
+        }
+      }
+    },
+    {
+      "id": "666666666666",
+      "name": "payments-dev",
+      "environment": "development",
+      "authorizationDetails": {
+        "UserDetailList": [
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/amara.osei",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "amara.osei",
+            "UserId": "AIDASIMVRYIPFE7ABXJXN7F",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": [
+              "developers"
+            ]
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/ben.ito",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "ben.ito",
+            "UserId": "AIDASIMLJOFTJFM24PO5GB3",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": [
+              "developers"
+            ]
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/chloe.marsh",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "chloe.marsh",
+            "UserId": "AIDASIMWYOSHFUELQYC5KGE",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": [
+              "developers"
+            ]
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/diego.silva",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "diego.silva",
+            "UserId": "AIDASIMQJV6TR52RIALWIV2",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": [
+              "developers"
+            ]
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/elif.kaya",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "elif.kaya",
+            "UserId": "AIDASIMWWFYKIYLTIJBTAUS",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [],
+            "GroupList": [
+              "developers",
+              "team-leads"
+            ]
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/load-test",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "load-test",
+            "UserId": "AIDASIMZFULGCXJT3LV7I6E",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "run-load-tests",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "AssumeAny",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::666666666666:role/*"
+                    },
+                    {
+                      "Sid": "Invoke",
+                      "Effect": "Allow",
+                      "Action": "lambda:InvokeFunction",
+                      "Resource": "arn:aws:lambda:us-east-1:666666666666:function:payments-api-dev"
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/contractor.jules",
+            "AttachedManagedPolicies": [],
+            "PermissionsBoundary": {
+              "PermissionsBoundaryType": "Policy",
+              "PermissionsBoundaryArn": "arn:aws:iam::666666666666:policy/contractor-boundary"
+            },
+            "Tags": [],
+            "UserName": "contractor.jules",
+            "UserId": "AIDASIMICIUCVAUNWQOTDVL",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "self-managed",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "OwnPolicies",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:PutUserPolicy",
+                        "iam:DeleteUserPolicy",
+                        "iam:DeleteUserPermissionsBoundary"
+                      ],
+                      "Resource": "arn:aws:iam::*:user/${aws:username}"
+                    },
+                    {
+                      "Sid": "Sandbox",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:*Object",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-dev-artifacts",
+                        "arn:aws:s3:::larkspur-dev-artifacts/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/intern.noor",
+            "AttachedManagedPolicies": [],
+            "PermissionsBoundary": {
+              "PermissionsBoundaryType": "Policy",
+              "PermissionsBoundaryArn": "arn:aws:iam::666666666666:policy/intern-boundary"
+            },
+            "Tags": [],
+            "UserName": "intern.noor",
+            "UserId": "AIDASIM6LIXIJJSFFPEGVAC",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "self-managed",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "OwnPolicies",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:PutUserPolicy",
+                        "iam:DeleteUserPolicy",
+                        "iam:DeleteUserPermissionsBoundary"
+                      ],
+                      "Resource": "arn:aws:iam::*:user/${aws:username}"
+                    },
+                    {
+                      "Sid": "Sandbox",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:*Object",
+                        "s3:ListBucket"
+                      ],
+                      "Resource": [
+                        "arn:aws:s3:::larkspur-dev-artifacts",
+                        "arn:aws:s3:::larkspur-dev-artifacts/*"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:user/tess.vidal",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "UserName": "tess.vidal",
+            "UserId": "AIDASIM3GTDAGCQ46FKFTPY",
+            "CreateDate": "2025-10-27T09:00:00+00:00",
+            "UserPolicyList": [
+              {
+                "PolicyName": "run-tests",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Builds",
+                      "Effect": "Allow",
+                      "Action": [
+                        "codebuild:StartBuild",
+                        "codebuild:BatchGetBuilds"
+                      ],
+                      "Resource": "arn:aws:codebuild:us-east-1:666666666666:project/qa-*"
+                    },
+                    {
+                      "Sid": "Fixtures",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::666666666666:role/qa-fixtures"
+                    }
+                  ]
+                }
+              }
+            ],
+            "GroupList": []
+          }
+        ],
+        "GroupDetailList": [
+          {
+            "Path": "/",
+            "GroupName": "developers",
+            "GroupId": "AGPASIMQNI2NZMKVMZCHN5F",
+            "Arn": "arn:aws:iam::666666666666:group/developers",
+            "GroupPolicyList": [],
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "developer-access",
+                "PolicyArn": "arn:aws:iam::666666666666:policy/developer-access"
+              },
+              {
+                "PolicyName": "self-service-credentials",
+                "PolicyArn": "arn:aws:iam::666666666666:policy/self-service-credentials"
+              }
+            ]
+          },
+          {
+            "Path": "/",
+            "GroupName": "team-leads",
+            "GroupId": "AGPASIMCP5D5EV5WB66NOEL",
+            "Arn": "arn:aws:iam::666666666666:group/team-leads",
+            "GroupPolicyList": [
+              {
+                "PolicyName": "elevate",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Elevate",
+                      "Effect": "Allow",
+                      "Action": "sts:AssumeRole",
+                      "Resource": "arn:aws:iam::666666666666:role/dev-power-admin"
+                    }
+                  ]
+                }
+              }
+            ],
+            "AttachedManagedPolicies": []
+          }
+        ],
+        "RoleDetailList": [
+          {
+            "Path": "/aws-reserved/sso.amazonaws.com/",
+            "Arn": "arn:aws:iam::666666666666:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_6666c1d2e3f4a5b6",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "AWSReservedSSO_PlatformAdministrator_6666c1d2e3f4a5b6",
+            "RoleId": "AROASIMMWWA5XWYEQKMLJHU",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Federated": "arn:aws:iam::666666666666:saml-provider/AWSSSO_larkspur_DO_NOT_DELETE"
+                  },
+                  "Action": "sts:AssumeRoleWithSAML",
+                  "Condition": {
+                    "StringEquals": {
+                      "SAML:aud": "https://signin.aws.amazon.com/saml"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/SecurityAuditReadOnly",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "read-only-audit",
+                "PolicyArn": "arn:aws:iam::666666666666:policy/read-only-audit"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "SecurityAuditReadOnly",
+            "RoleId": "AROASIM6O3OXF23MWZXSEBX",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::222222222222:role/security-analyst"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-29T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/aws-service-role/organizations.amazonaws.com/",
+            "Arn": "arn:aws:iam::666666666666:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "AWSServiceRoleForOrganizations",
+            "RoleId": "AROASIM3T66Q72IIP4U4WTK",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "organizations.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/dev-account-automation",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "dev-account-automation",
+            "RoleId": "AROASIMIUEIJ5NKGNTVNV5Q",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/dev-lambda-basic",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "dev-lambda-basic",
+            "RoleId": "AROASIMNNFVY2CPLOVFDHAJ",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "lambda.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "logs",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Logs",
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/dev-power-admin",
+            "AttachedManagedPolicies": [
+              {
+                "PolicyName": "AdministratorAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+              }
+            ],
+            "Tags": [],
+            "RoleName": "dev-power-admin",
+            "RoleId": "AROASIMSW4USDDRZYQ3O7FN",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::666666666666:root"
+                  },
+                  "Action": "sts:AssumeRole",
+                  "Condition": {
+                    "Bool": {
+                      "aws:MultiFactorAuthPresent": "true"
+                    }
+                  }
+                }
+              ]
+            },
+            "RolePolicyList": [],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-26T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/qa-build",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "qa-build",
+            "RoleId": "AROASIMKLQNK6JNFXIX2NIH",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "codebuild.amazonaws.com"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "build",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Artifacts",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject"
+                      ],
+                      "Resource": "arn:aws:s3:::larkspur-dev-artifacts/*"
+                    },
+                    {
+                      "Sid": "Fixtures",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:PutRolePolicy",
+                        "iam:DeleteRolePolicy"
+                      ],
+                      "Resource": "arn:aws:iam::666666666666:role/qa-fixtures"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/",
+            "Arn": "arn:aws:iam::666666666666:role/qa-fixtures",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "qa-fixtures",
+            "RoleId": "AROASIMVM5MLU7GZ5H2Z2X6",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::666666666666:root"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "fixtures",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Fixtures",
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:BatchWriteItem"
+                      ],
+                      "Resource": "arn:aws:dynamodb:us-east-1:666666666666:table/qa-*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-11-30T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          },
+          {
+            "Path": "/deploy/",
+            "Arn": "arn:aws:iam::666666666666:role/deploy/payments-deploy",
+            "AttachedManagedPolicies": [],
+            "Tags": [],
+            "RoleName": "payments-deploy",
+            "RoleId": "AROASIMCOKQPO6WXDSXYUFU",
+            "CreateDate": "2025-07-19T09:00:00+00:00",
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::333333333333:role/github-actions-deploy"
+                  },
+                  "Action": "sts:AssumeRole"
+                }
+              ]
+            },
+            "RolePolicyList": [
+              {
+                "PolicyName": "deploy",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Functions",
+                      "Effect": "Allow",
+                      "Action": [
+                        "lambda:UpdateFunctionCode",
+                        "lambda:GetFunction"
+                      ],
+                      "Resource": "arn:aws:lambda:us-east-1:666666666666:function:payments-*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "InstanceProfileList": [],
+            "RoleLastUsed": {
+              "LastUsedDate": "2026-12-01T09:00:00+00:00",
+              "Region": "us-east-1"
+            }
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "AdministratorAccess",
+            "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+            "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 3,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "read-only-audit",
+            "PolicyId": "ANPASIMEFUBIT2BHHTQA2OO",
+            "Arn": "arn:aws:iam::666666666666:policy/read-only-audit",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Describe",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:Describe*",
+                        "rds:Describe*",
+                        "ecs:Describe*",
+                        "ecs:List*",
+                        "lambda:List*",
+                        "lambda:GetFunctionConfiguration",
+                        "cloudwatch:Get*",
+                        "cloudwatch:List*",
+                        "cloudwatch:Describe*",
+                        "logs:Describe*",
+                        "s3:ListAllMyBuckets",
+                        "s3:GetBucket*",
+                        "iam:Get*",
+                        "iam:List*",
+                        "kms:Describe*",
+                        "kms:List*",
+                        "cloudtrail:Describe*",
+                        "cloudtrail:Get*",
+                        "guardduty:Get*",
+                        "guardduty:List*",
+                        "config:Describe*",
+                        "config:Get*"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "self-service-credentials",
+            "PolicyId": "ANPASIM5DATW4EFYFMDLP2C",
+            "Arn": "arn:aws:iam::666666666666:policy/self-service-credentials",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "OwnKeys",
+                      "Effect": "Allow",
+                      "Action": [
+                        "iam:CreateAccessKey",
+                        "iam:DeleteAccessKey",
+                        "iam:ListAccessKeys",
+                        "iam:UpdateLoginProfile",
+                        "iam:ChangePassword",
+                        "iam:EnableMFADevice",
+                        "iam:ResyncMFADevice"
+                      ],
+                      "Resource": "arn:aws:iam::*:user/${aws:username}"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "developer-access",
+            "PolicyId": "ANPASIMP3BL2UXGPN6C4Q2K",
+            "Arn": "arn:aws:iam::666666666666:policy/developer-access",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 1,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Build",
+                      "Effect": "Allow",
+                      "Action": [
+                        "lambda:CreateFunction",
+                        "lambda:UpdateFunctionCode",
+                        "lambda:InvokeFunction",
+                        "lambda:GetFunction",
+                        "lambda:DeleteFunction",
+                        "apigateway:*",
+                        "cloudwatch:Get*",
+                        "logs:Get*",
+                        "logs:FilterLogEvents"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Storage",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:PutObject",
+                        "s3:ListBucket",
+                        "dynamodb:*"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Roles",
+                      "Effect": "Allow",
+                      "Action": "iam:PassRole",
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "Secrets",
+                      "Effect": "Allow",
+                      "Action": "secretsmanager:GetSecretValue",
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "contractor-boundary",
+            "PolicyId": "ANPASIMXZ3HNR5JJXTPJLTM",
+            "Arn": "arn:aws:iam::666666666666:policy/contractor-boundary",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 0,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Sandbox",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:*",
+                        "lambda:*",
+                        "logs:*",
+                        "iam:*UserPolicy",
+                        "iam:*PermissionsBoundary"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          },
+          {
+            "PolicyName": "intern-boundary",
+            "PolicyId": "ANPASIM6Z42GV3XS4VIHQ33",
+            "Arn": "arn:aws:iam::666666666666:policy/intern-boundary",
+            "Path": "/",
+            "DefaultVersionId": "v1",
+            "AttachmentCount": 0,
+            "IsAttachable": true,
+            "PolicyVersionList": [
+              {
+                "Document": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "Sandbox",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:*",
+                        "lambda:Get*",
+                        "lambda:List*",
+                        "logs:*",
+                        "iam:*UserPolicy"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Sid": "KeepBoundary",
+                      "Effect": "Deny",
+                      "Action": [
+                        "iam:DeleteUserPermissionsBoundary",
+                        "iam:PutUserPermissionsBoundary"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                },
+                "VersionId": "v1",
+                "IsDefaultVersion": true
+              }
+            ]
+          }
+        ]
+      },
+      "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\namara.osei,arn:aws:iam::666666666666:user/amara.osei,2025-10-27T09:00:00+00:00,true,true,true,2026-10-28T09:00:00+00:00,2026-11-30T09:00:00+00:00,false,N/A,N/A\nben.ito,arn:aws:iam::666666666666:user/ben.ito,2025-10-27T09:00:00+00:00,true,false,true,2026-05-04T09:00:00+00:00,2026-11-28T09:00:00+00:00,false,N/A,N/A\nchloe.marsh,arn:aws:iam::666666666666:user/chloe.marsh,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A\ndiego.silva,arn:aws:iam::666666666666:user/diego.silva,2025-10-27T09:00:00+00:00,true,true,true,2026-10-04T09:00:00+00:00,2026-11-29T09:00:00+00:00,false,N/A,N/A\nelif.kaya,arn:aws:iam::666666666666:user/elif.kaya,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A\nload-test,arn:aws:iam::666666666666:user/load-test,2025-10-27T09:00:00+00:00,false,false,true,2026-09-17T09:00:00+00:00,2026-11-25T09:00:00+00:00,false,N/A,N/A\ncontractor.jules,arn:aws:iam::666666666666:user/contractor.jules,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A\nintern.noor,arn:aws:iam::666666666666:user/intern.noor,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A\ntess.vidal,arn:aws:iam::666666666666:user/tess.vidal,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+      "resources": [
+        {
+          "arn": "arn:aws:secretsmanager:us-east-1:666666666666:secret:legacy/ci-aws-keys-Kl56Mn",
+          "policy": null,
+          "name": "legacy/ci-aws-keys",
+          "sensitivity": "confidential",
+          "credentialsFor": [
+            "arn:aws:iam::333333333333:user/ci-legacy"
+          ]
+        },
+        {
+          "arn": "arn:aws:secretsmanager:us-east-1:666666666666:secret:dev/test-card-processor-Op78Qr",
+          "policy": null,
+          "name": "dev/test-card-processor",
+          "sensitivity": "internal"
+        },
+        {
+          "arn": "arn:aws:s3:::larkspur-dev-artifacts",
+          "policy": null,
+          "blockPublicAccess": true,
+          "sensitivity": "internal"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:666666666666:function:nightly-shutdown",
+          "policy": null,
+          "role": "arn:aws:iam::666666666666:role/dev-account-automation"
+        },
+        {
+          "arn": "arn:aws:lambda:us-east-1:666666666666:function:payments-api-dev",
+          "policy": null,
+          "role": "arn:aws:iam::666666666666:role/dev-lambda-basic",
+          "internetFacing": true
+        },
+        {
+          "arn": "arn:aws:codebuild:us-east-1:666666666666:project/qa-regression",
+          "policy": null,
+          "type": "codebuild:project",
+          "name": "qa-regression",
+          "role": "arn:aws:iam::666666666666:role/qa-build"
+        }
+      ],
+      "lastAccessed": {
+        "arn:aws:iam::666666666666:role/dev-account-automation": {
+          "actions": {
+            "ec2:DescribeInstances": "2026-12-01T09:00:00+00:00",
+            "ec2:StopInstances": "2026-12-01T09:00:00+00:00",
+            "rds:StopDBInstance": "2026-12-01T09:00:00+00:00",
+            "rds:DescribeDBInstances": "2026-12-01T09:00:00+00:00",
+            "lambda:ListFunctions": "2026-12-01T09:00:00+00:00"
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::666666666666:user/amara.osei": {
+          "actions": {
+            "lambda:CreateFunction": "2026-11-27T09:00:00+00:00",
+            "lambda:UpdateFunctionCode": "2026-11-30T09:00:00+00:00",
+            "lambda:InvokeFunction": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-29T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-28T09:00:00+00:00",
+            "iam:PassRole": "2026-11-27T09:00:00+00:00",
+            "logs:FilterLogEvents": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "iam:PassRole": [
+              "arn:aws:iam::666666666666:role/dev-lambda-basic"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::666666666666:user/ben.ito": {
+          "actions": {
+            "lambda:CreateFunction": "2026-11-27T09:00:00+00:00",
+            "lambda:UpdateFunctionCode": "2026-11-30T09:00:00+00:00",
+            "lambda:InvokeFunction": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-29T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-28T09:00:00+00:00",
+            "iam:PassRole": "2026-11-27T09:00:00+00:00",
+            "logs:FilterLogEvents": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "iam:PassRole": [
+              "arn:aws:iam::666666666666:role/dev-lambda-basic"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::666666666666:user/chloe.marsh": {
+          "actions": {
+            "lambda:CreateFunction": "2026-11-27T09:00:00+00:00",
+            "lambda:UpdateFunctionCode": "2026-11-30T09:00:00+00:00",
+            "lambda:InvokeFunction": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-29T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-28T09:00:00+00:00",
+            "iam:PassRole": "2026-11-27T09:00:00+00:00",
+            "logs:FilterLogEvents": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "iam:PassRole": [
+              "arn:aws:iam::666666666666:role/dev-lambda-basic"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::666666666666:user/diego.silva": {
+          "actions": {
+            "lambda:CreateFunction": "2026-11-27T09:00:00+00:00",
+            "lambda:UpdateFunctionCode": "2026-11-30T09:00:00+00:00",
+            "lambda:InvokeFunction": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-29T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-28T09:00:00+00:00",
+            "iam:PassRole": "2026-11-27T09:00:00+00:00",
+            "logs:FilterLogEvents": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "iam:PassRole": [
+              "arn:aws:iam::666666666666:role/dev-lambda-basic"
+            ]
+          },
+          "uncertain": []
+        },
+        "arn:aws:iam::666666666666:user/elif.kaya": {
+          "actions": {
+            "lambda:CreateFunction": "2026-11-27T09:00:00+00:00",
+            "lambda:UpdateFunctionCode": "2026-11-30T09:00:00+00:00",
+            "lambda:InvokeFunction": "2026-11-30T09:00:00+00:00",
+            "s3:PutObject": "2026-11-29T09:00:00+00:00",
+            "s3:GetObject": "2026-11-30T09:00:00+00:00",
+            "dynamodb:Query": "2026-11-28T09:00:00+00:00",
+            "iam:PassRole": "2026-11-27T09:00:00+00:00",
+            "logs:FilterLogEvents": "2026-11-30T09:00:00+00:00"
+          },
+          "resources": {
+            "iam:PassRole": [
+              "arn:aws:iam::666666666666:role/dev-lambda-basic"
+            ]
+          },
+          "uncertain": []
+        }
+      }
+    }
+  ],
+  "intent": {
+    "authorizedAdmins": [
+      "arn:aws:iam::111111111111:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_1111c1d2e3f4a5b6",
+      "arn:aws:iam::222222222222:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_2222c1d2e3f4a5b6",
+      "arn:aws:iam::333333333333:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_3333c1d2e3f4a5b6",
+      "arn:aws:iam::444444444444:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_4444c1d2e3f4a5b6",
+      "arn:aws:iam::555555555555:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_5555c1d2e3f4a5b6",
+      "arn:aws:iam::666666666666:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_PlatformAdministrator_6666c1d2e3f4a5b6",
+      "arn:aws:iam::111111111111:user/break-glass",
+      "arn:aws:iam::222222222222:role/incident-responder",
+      "arn:aws:iam::444444444444:role/IncidentResponse",
+      "arn:aws:iam::555555555555:role/IncidentResponse",
+      "arn:aws:iam::666666666666:role/dev-power-admin",
+      "arn:aws:iam::666666666666:user/elif.kaya"
+    ],
+    "trustedAccounts": [
+      "777777777777"
+    ],
+    "publicResources": [
+      "arn:aws:s3:::larkspur-developer-docs"
+    ]
+  }
+}

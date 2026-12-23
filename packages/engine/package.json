@@ -1,0 +1,13 @@
+{
+  "name": "@cloudgraph/engine",
+  "version": "0.1.0",
+  "description": "Dependency-free AWS IAM evaluation and attack-path engine. Runs in Node and in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./src/index.ts" },
+    "./catalog.json": "./src/catalog/catalog.generated.json"
+  },
+  "scripts": { "build": "tsc -p tsconfig.json" }
+}

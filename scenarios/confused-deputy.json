@@ -1,0 +1,151 @@
+{
+  "id": "confused-deputy",
+  "title": "A vendor without an external ID",
+  "lesson": "The vendor is trusted. The question is whether another customer of the vendor can point it at your role.",
+  "difference": "The trust policy requires sts:ExternalId.",
+  "expect": {
+    "rule": "EXP-02",
+    "subject": "vendor-scanner"
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "A vendor without an external ID (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/vendor-scanner",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "vendor-scanner",
+              "RoleId": "AROASIMRIOBY55SFNI3EGBX",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "AWS": "arn:aws:iam::777777777777:root"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "scan",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Scan",
+                        "Effect": "Allow",
+                        "Action": "ec2:Describe*",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "intent": {
+      "trustedAccounts": [
+        "777777777777"
+      ]
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "A vendor without an external ID (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/vendor-scanner",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "vendor-scanner",
+              "RoleId": "AROASIMRIOBY55SFNI3EGBX",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "AWS": "arn:aws:iam::777777777777:root"
+                    },
+                    "Action": "sts:AssumeRole",
+                    "Condition": {
+                      "StringEquals": {
+                        "sts:ExternalId": "b7f1c2"
+                      }
+                    }
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "scan",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Scan",
+                        "Effect": "Allow",
+                        "Action": "ec2:Describe*",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "intent": {
+      "trustedAccounts": [
+        "777777777777"
+      ]
+    }
+  }
+}

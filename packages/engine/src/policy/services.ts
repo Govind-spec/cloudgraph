@@ -1,0 +1,15 @@
+/**
+ * Services whose resources are subject to resource control policies.
+ * Source: "List of AWS services that support RCPs", AWS Organizations User Guide, retrieved 2026-12-23.
+ */
+export const RCP_SERVICES: ReadonlySet<string> = new Set(
+  `acm-pca agent-registry amplify aoss app-integrations appconfig appflow application-autoscaling appstream
+  auditmanager autoscaling autoscaling-plans backup bedrock-agentcore budgets cleanrooms clouddirectory cloudfront
+  cloudsearch cloudtrail-data cloudwatch codeartifact codebuild codecommit codepipeline cognito-identity cognito-idp
+  comprehend comprehendmedical compute-optimizer cost-optimization-hub dax devops-guru dsql dynamodb ebs ecr ecr-public
+  elasticfilesystem events firehose fis fms gamelift grafana health inspector-scan internetmonitor kendra kinesisvideo
+  kms logs macie2 managedblockchain memorydb networkmonitor notifications opensearch pca-connector-ad personalize polly
+  pricing refactor-spaces resiliencehub resource-groups rolesanywhere rum s3 schemas secretsmanager securitylake
+  servicediscovery signer signin sns sqs ssm-incidents sts support swf textract timestream-influxdb transcribe transfer
+  translate wafv2 workspaces xray`.split(/\s+/),
+);

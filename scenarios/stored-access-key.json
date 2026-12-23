@@ -1,0 +1,249 @@
+{
+  "id": "stored-access-key",
+  "title": "A production key in a development secret",
+  "lesson": "The two accounts have no trust between them. The connection is an access key that someone saved for convenience.",
+  "difference": "The key has been deleted, although the secret is still there.",
+  "expect": {
+    "rule": "ESC-01",
+    "subject": "devon",
+    "path": [
+      "stored-credentials"
+    ]
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "A production key in a development secret (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/devon",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "UserName": "devon",
+              "UserId": "AIDASIMJ2WYHJET4KWYSOMJ",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "secrets",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Secrets",
+                        "Effect": "Allow",
+                        "Action": "secretsmanager:GetSecretValue",
+                        "Resource": "arn:aws:secretsmanager:us-east-1:666666666666:secret:old/*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": []
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndevon,arn:aws:iam::666666666666:user/devon,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": [
+          {
+            "arn": "arn:aws:secretsmanager:us-east-1:666666666666:secret:old/deploy-key-Zz99Yy",
+            "policy": null,
+            "name": "old/deploy-key",
+            "credentialsFor": [
+              "arn:aws:iam::444444444444:user/deploy-robot"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:user/deploy-robot",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "AdministratorAccess",
+                  "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+                }
+              ],
+              "Tags": [],
+              "UserName": "deploy-robot",
+              "UserId": "AIDASIMXWGMMYH5B57C56MS",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "AdministratorAccess",
+              "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+              "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": "*",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndeploy-robot,arn:aws:iam::444444444444:user/deploy-robot,2025-10-27T09:00:00+00:00,false,false,true,2024-12-31T09:00:00+00:00,2026-11-28T09:00:00+00:00,false,N/A,N/A",
+        "resources": []
+      }
+    ],
+    "intent": {
+      "authorizedAdmins": [
+        "arn:aws:iam::444444444444:user/deploy-robot"
+      ]
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "A production key in a development secret (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/devon",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "UserName": "devon",
+              "UserId": "AIDASIMJ2WYHJET4KWYSOMJ",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "secrets",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Secrets",
+                        "Effect": "Allow",
+                        "Action": "secretsmanager:GetSecretValue",
+                        "Resource": "arn:aws:secretsmanager:us-east-1:666666666666:secret:old/*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": []
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndevon,arn:aws:iam::666666666666:user/devon,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": [
+          {
+            "arn": "arn:aws:secretsmanager:us-east-1:666666666666:secret:old/deploy-key-Zz99Yy",
+            "policy": null,
+            "name": "old/deploy-key",
+            "credentialsFor": [
+              "arn:aws:iam::444444444444:user/deploy-robot"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:user/deploy-robot",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "AdministratorAccess",
+                  "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+                }
+              ],
+              "Tags": [],
+              "UserName": "deploy-robot",
+              "UserId": "AIDASIMXWGMMYH5B57C56MS",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "AdministratorAccess",
+              "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+              "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": "*",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndeploy-robot,arn:aws:iam::444444444444:user/deploy-robot,2025-10-27T09:00:00+00:00,false,false,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ],
+    "intent": {
+      "authorizedAdmins": [
+        "arn:aws:iam::444444444444:user/deploy-robot"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "cloudgraph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Explainable AWS IAM attack-path analysis: a three-valued policy evaluator, a mutation-aware escalation engine, and remediations that are re-verified before they are recommended.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "npm run typecheck && npm run build -w @cloudgraph/cli && npm run build -w @cloudgraph/web",
+    "typecheck": "tsc -b packages/engine packages/cli apps/web && tsc -p tsconfig.tests.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "bench": "node scripts/benchmark.ts",
+    "dev": "npm run dev -w @cloudgraph/web",
+    "catalog:update": "node scripts/build-catalog.ts",
+    "dataset": "node scripts/build-dataset.ts",
+    "docs:reference": "node scripts/build-reference.ts",
+    "crosscheck": "node tools/crosscheck/crosscheck.ts",
+    "cloudgraph": "node packages/cli/src/main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "machine": "Apple M4, Node v24.8.0, single thread",
+  "rows": [
+    {
+      "principals": 100,
+      "resources": 63,
+      "policies": 188,
+      "megabytes": 0.100205,
+      "ingest": 2.4184159999999792,
+      "analyze": 151.06204100000014,
+      "evaluations": 4459,
+      "states": 122,
+      "findings": 43,
+      "heap": 100.447048,
+      "runs": 12
+    },
+    {
+      "principals": 250,
+      "resources": 171,
+      "policies": 482,
+      "megabytes": 0.251952,
+      "ingest": 5.5694589999993696,
+      "analyze": 323.00975000000017,
+      "evaluations": 8918,
+      "states": 331,
+      "findings": 112,
+      "heap": 50.71924,
+      "runs": 12
+    },
+    {
+      "principals": 500,
+      "resources": 305,
+      "policies": 935,
+      "megabytes": 0.487077,
+      "ingest": 8.901374999999462,
+      "analyze": 736.7613330000004,
+      "evaluations": 20557,
+      "states": 790,
+      "findings": 229,
+      "heap": 221.821864,
+      "runs": 12
+    },
+    {
+      "principals": 1000,
+      "resources": 604,
+      "policies": 1873,
+      "megabytes": 0.969338,
+      "ingest": 24.192415999998047,
+      "analyze": 1681.5204589999994,
+      "evaluations": 40516,
+      "states": 2562,
+      "findings": 537,
+      "heap": 219.028408,
+      "runs": 4
+    },
+    {
+      "principals": 2500,
+      "resources": 1516,
+      "policies": 4704,
+      "megabytes": 2.44099,
+      "ingest": 62.66137500000332,
+      "analyze": 5323.952459,
+      "evaluations": 113280,
+      "states": 7387,
+      "findings": 1655,
+      "heap": 304.533416,
+      "runs": 2
+    },
+    {
+      "principals": 5000,
+      "resources": 2991,
+      "policies": 9378,
+      "megabytes": 4.875835,
+      "ingest": 151.4843339999934,
+      "analyze": 14013.450166000002,
+      "evaluations": 206965,
+      "states": 16925,
+      "findings": 3441,
+      "heap": 372.22952,
+      "runs": 2
+    }
+  ],
+  "speed": {
+    "decisions": 48000,
+    "perSecond": 74967.23603803544
+  },
+  "planning": 3022.070749999999,
+  "search": {
+    "paths": 24,
+    "candidates": 45,
+    "rounds": 4
+  },
+  "plans": [
+    {
+      "principals": 100,
+      "elapsed": 2931.4283330000035,
+      "changes": 24
+    },
+    {
+      "principals": 300,
+      "elapsed": 29065.998584,
+      "changes": 74
+    }
+  ],
+  "exponent": 1.1579896762546869
+}

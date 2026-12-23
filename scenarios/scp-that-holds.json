@@ -1,0 +1,238 @@
+{
+  "id": "scp-that-holds",
+  "title": "An escalation that an SCP stops",
+  "lesson": "The identity policy looks the same in both versions. Only the organization knows the difference.",
+  "difference": "An SCP reserves permission changes for a deployment role.",
+  "expect": {
+    "rule": "ESC-01",
+    "subject": "ops-runner",
+    "path": [
+      "attach-role-policy"
+    ]
+  },
+  "refutedBy": "Service control policy",
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "An escalation that an SCP stops (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/ops-runner",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "ops-runner",
+              "RoleId": "AROASIMOGM5BNUNQGYQK5ID",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "roles",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Roles",
+                        "Effect": "Allow",
+                        "Action": "iam:AttachRolePolicy",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "An escalation that an SCP stops (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/ops-runner",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "ops-runner",
+              "RoleId": "AROASIMOGM5BNUNQGYQK5ID",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "roles",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Roles",
+                        "Effect": "Allow",
+                        "Action": "iam:AttachRolePolicy",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p-iam",
+          "name": "reserve-iam-changes",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "ReserveIam",
+                "Effect": "Deny",
+                "Action": [
+                  "iam:Attach*",
+                  "iam:Put*",
+                  "iam:Create*"
+                ],
+                "Resource": "*",
+                "Condition": {
+                  "ArnNotLike": {
+                    "aws:PrincipalArn": "arn:aws:iam::*:role/iam-deployment"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full",
+          "p-iam"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

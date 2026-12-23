@@ -1,0 +1,207 @@
+{
+  "id": "own-policy-version",
+  "title": "Rewriting the policy one is attached to",
+  "lesson": "iam:CreatePolicyVersion matters only for policies that are attached to something. On one’s own policy it amounts to administrator access.",
+  "difference": "The permission covers a different policy that nobody uses.",
+  "expect": {
+    "rule": "ESC-01",
+    "subject": "priya",
+    "path": [
+      "create-policy-version"
+    ]
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Rewriting the policy one is attached to (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:user/priya",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "analyst",
+                  "PolicyArn": "arn:aws:iam::444444444444:policy/analyst"
+                }
+              ],
+              "Tags": [],
+              "UserName": "priya",
+              "UserId": "AIDASIMOJJYEZGHXK3QQK6U",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "draft",
+              "PolicyId": "ANPASIMAS3N375NXEHXCL3H",
+              "Arn": "arn:aws:iam::444444444444:policy/draft",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 0,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:ListBucket",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            },
+            {
+              "PolicyName": "analyst",
+              "PolicyId": "ANPASIMFDDONZKCZQCSEVN4",
+              "Arn": "arn:aws:iam::444444444444:policy/analyst",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Maintain",
+                        "Effect": "Allow",
+                        "Action": "iam:CreatePolicyVersion",
+                        "Resource": "arn:aws:iam::444444444444:policy/analyst"
+                      },
+                      {
+                        "Sid": "Query",
+                        "Effect": "Allow",
+                        "Action": "athena:StartQueryExecution",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\npriya,arn:aws:iam::444444444444:user/priya,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ]
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Rewriting the policy one is attached to (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:user/priya",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "analyst",
+                  "PolicyArn": "arn:aws:iam::444444444444:policy/analyst"
+                }
+              ],
+              "Tags": [],
+              "UserName": "priya",
+              "UserId": "AIDASIMOJJYEZGHXK3QQK6U",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "draft",
+              "PolicyId": "ANPASIMAS3N375NXEHXCL3H",
+              "Arn": "arn:aws:iam::444444444444:policy/draft",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 0,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:ListBucket",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            },
+            {
+              "PolicyName": "analyst",
+              "PolicyId": "ANPASIMFDDONZKCZQCSEVN4",
+              "Arn": "arn:aws:iam::444444444444:policy/analyst",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Maintain",
+                        "Effect": "Allow",
+                        "Action": "iam:CreatePolicyVersion",
+                        "Resource": "arn:aws:iam::444444444444:policy/draft"
+                      },
+                      {
+                        "Sid": "Query",
+                        "Effect": "Allow",
+                        "Action": "athena:StartQueryExecution",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\npriya,arn:aws:iam::444444444444:user/priya,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ]
+  }
+}

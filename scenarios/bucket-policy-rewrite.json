@@ -1,0 +1,164 @@
+{
+  "id": "bucket-policy-rewrite",
+  "title": "Granting oneself access through the bucket",
+  "lesson": "No permission to read the data, but permission to decide who may.",
+  "difference": "The role can no longer change bucket policies.",
+  "expect": {
+    "rule": "ESC-02",
+    "subject": "website-deployer",
+    "path": [
+      "rewrite-resource-policy"
+    ]
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Granting oneself access through the bucket (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/website-deployer",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "website-deployer",
+              "RoleId": "AROASIMLMNRCYBOKNSPHRYL",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "codebuild.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "deploy",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Deploy",
+                        "Effect": "Allow",
+                        "Action": [
+                          "s3:PutObject",
+                          "s3:PutBucketPolicy"
+                        ],
+                        "Resource": [
+                          "arn:aws:s3:::scenario-*",
+                          "arn:aws:s3:::scenario-*/website/*"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:s3:::scenario-payroll",
+            "policy": null,
+            "blockPublicAccess": true,
+            "sensitivity": "restricted"
+          }
+        ]
+      }
+    ]
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Granting oneself access through the bucket (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/website-deployer",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "website-deployer",
+              "RoleId": "AROASIMLMNRCYBOKNSPHRYL",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "codebuild.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "deploy",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Deploy",
+                        "Effect": "Allow",
+                        "Action": [
+                          "s3:PutObject"
+                        ],
+                        "Resource": [
+                          "arn:aws:s3:::scenario-*",
+                          "arn:aws:s3:::scenario-*/website/*"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:s3:::scenario-payroll",
+            "policy": null,
+            "blockPublicAccess": true,
+            "sensitivity": "restricted"
+          }
+        ]
+      }
+    ]
+  }
+}

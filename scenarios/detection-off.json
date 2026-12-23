@@ -1,0 +1,236 @@
+{
+  "id": "detection-off",
+  "title": "Who can switch off the alarm",
+  "lesson": "Stopping both the audit log and threat detection is worth a guardrail of its own.",
+  "difference": "An SCP protects logging for the whole organization.",
+  "expect": {
+    "rule": "CMB-02",
+    "subject": "observability"
+  },
+  "refutedBy": "Service control policy",
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Who can switch off the alarm (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/observability",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "observability",
+              "RoleId": "AROASIMTSBFLUCPCOK5E5V4",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "manage",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Manage",
+                        "Effect": "Allow",
+                        "Action": [
+                          "cloudtrail:*",
+                          "guardduty:*"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Who can switch off the alarm (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/observability",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "observability",
+              "RoleId": "AROASIMTSBFLUCPCOK5E5V4",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "manage",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Manage",
+                        "Effect": "Allow",
+                        "Action": [
+                          "cloudtrail:*",
+                          "guardduty:*"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": []
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p-detect",
+          "name": "protect-detection",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "Protect",
+                "Effect": "Deny",
+                "Action": [
+                  "cloudtrail:StopLogging",
+                  "cloudtrail:DeleteTrail",
+                  "cloudtrail:PutEventSelectors"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full",
+          "p-detect"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

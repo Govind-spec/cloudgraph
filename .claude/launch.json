@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@cloudgraph/web", "--", "--port", "5178", "--strictPort"], "port": 5178 },
+    { "name": "web-production", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "-w", "@cloudgraph/web", "--", "--port", "4178", "--strictPort"], "port": 4178 }
+  ]
+}

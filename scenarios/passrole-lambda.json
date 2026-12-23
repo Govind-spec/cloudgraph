@@ -1,0 +1,339 @@
+{
+  "id": "passrole-lambda",
+  "title": "Passing an administrator role to a function",
+  "lesson": "Creating a function is harmless, and so is passing a role. Together they hand over every role that Lambda may assume.",
+  "difference": "iam:PassRole is limited to the role that developers deploy with.",
+  "expect": {
+    "rule": "ESC-01",
+    "subject": "dana",
+    "path": [
+      "passrole-lambda"
+    ]
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Passing an administrator role to a function (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/dana",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "UserName": "dana",
+              "UserId": "AIDASIMIN6TSPV3VUQ2UHII",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "develop",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Functions",
+                        "Effect": "Allow",
+                        "Action": [
+                          "lambda:CreateFunction",
+                          "lambda:InvokeFunction"
+                        ],
+                        "Resource": "*"
+                      },
+                      {
+                        "Sid": "Roles",
+                        "Effect": "Allow",
+                        "Action": "iam:PassRole",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:role/account-automation",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "AdministratorAccess",
+                  "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+                }
+              ],
+              "Tags": [],
+              "RoleName": "account-automation",
+              "RoleId": "AROASIMUFXXJQT43GRYEP2M",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:role/lambda-basic",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "lambda-basic",
+              "RoleId": "AROASIMFOQIO6L3QGQCP6LV",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "logs",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Logs",
+                        "Effect": "Allow",
+                        "Action": "logs:PutLogEvents",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": [
+            {
+              "PolicyName": "AdministratorAccess",
+              "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+              "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": "*",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndana,arn:aws:iam::666666666666:user/dana,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ],
+    "intent": {
+      "authorizedAdmins": [
+        "arn:aws:iam::666666666666:role/account-automation"
+      ]
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Passing an administrator role to a function (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/dana",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "UserName": "dana",
+              "UserId": "AIDASIMIN6TSPV3VUQ2UHII",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "develop",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Functions",
+                        "Effect": "Allow",
+                        "Action": [
+                          "lambda:CreateFunction",
+                          "lambda:InvokeFunction"
+                        ],
+                        "Resource": "*"
+                      },
+                      {
+                        "Sid": "Roles",
+                        "Effect": "Allow",
+                        "Action": "iam:PassRole",
+                        "Resource": "arn:aws:iam::666666666666:role/lambda-basic"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:role/account-automation",
+              "AttachedManagedPolicies": [
+                {
+                  "PolicyName": "AdministratorAccess",
+                  "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+                }
+              ],
+              "Tags": [],
+              "RoleName": "account-automation",
+              "RoleId": "AROASIMUFXXJQT43GRYEP2M",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:role/lambda-basic",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "lambda-basic",
+              "RoleId": "AROASIMFOQIO6L3QGQCP6LV",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "logs",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Logs",
+                        "Effect": "Allow",
+                        "Action": "logs:PutLogEvents",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": [
+            {
+              "PolicyName": "AdministratorAccess",
+              "PolicyId": "ANPASIMY3VPXFVRBSICGTLC",
+              "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 1,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": "*",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\ndana,arn:aws:iam::666666666666:user/dana,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ],
+    "intent": {
+      "authorizedAdmins": [
+        "arn:aws:iam::666666666666:role/account-automation"
+      ]
+    }
+  }
+}

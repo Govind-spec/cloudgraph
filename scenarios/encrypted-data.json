@@ -1,0 +1,391 @@
+{
+  "id": "encrypted-data",
+  "title": "Read access without the key",
+  "lesson": "s3:GetObject on an encrypted bucket returns an error unless the caller may also use the key. Reporting it as access would be wrong.",
+  "difference": "The key policy names only the application role.",
+  "expect": {
+    "rule": "ESC-02",
+    "subject": "support",
+    "path": [
+      "hijack-instance-session",
+      "read-data"
+    ]
+  },
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Read access without the key (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/batch-host",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "batch-host",
+              "RoleId": "AROASIMHMYNHLGRCXQ2KI5Q",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "read",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::scenario-patients/*"
+                      },
+                      {
+                        "Sid": "Key",
+                        "Effect": "Allow",
+                        "Action": "kms:Decrypt",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/patient-app",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "patient-app",
+              "RoleId": "AROASIMO4MAF37OYR5V2DVH",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ecs-tasks.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "read",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::scenario-patients/*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/support",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "support",
+              "RoleId": "AROASIMAIXRPJES3Q3UNLMF",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Federated": "arn:aws:iam::444444444444:saml-provider/sso"
+                    },
+                    "Action": "sts:AssumeRoleWithSAML"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "shell",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Shell",
+                        "Effect": "Allow",
+                        "Action": "ssm:StartSession",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:kms:us-east-1:444444444444:key/33333333-cccc-4ddd-8eee-000000000003",
+            "policy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "Use",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": [
+                      "arn:aws:iam::444444444444:role/patient-app",
+                      "arn:aws:iam::444444444444:role/batch-host"
+                    ]
+                  },
+                  "Action": "kms:Decrypt",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "type": "kms:key",
+            "name": "patients key"
+          },
+          {
+            "arn": "arn:aws:s3:::scenario-patients",
+            "policy": null,
+            "blockPublicAccess": true,
+            "sensitivity": "restricted",
+            "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/33333333-cccc-4ddd-8eee-000000000003"
+          },
+          {
+            "arn": "arn:aws:ec2:us-east-1:444444444444:instance/i-0f00000000000001",
+            "policy": null,
+            "type": "ec2:instance",
+            "name": "batch host",
+            "role": "arn:aws:iam::444444444444:role/batch-host"
+          }
+        ]
+      }
+    ]
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Read access without the key (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/batch-host",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "batch-host",
+              "RoleId": "AROASIMHMYNHLGRCXQ2KI5Q",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "read",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::scenario-patients/*"
+                      },
+                      {
+                        "Sid": "Key",
+                        "Effect": "Allow",
+                        "Action": "kms:Decrypt",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/patient-app",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "patient-app",
+              "RoleId": "AROASIMO4MAF37OYR5V2DVH",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "ecs-tasks.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "read",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Read",
+                        "Effect": "Allow",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::scenario-patients/*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            },
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/support",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "support",
+              "RoleId": "AROASIMAIXRPJES3Q3UNLMF",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Federated": "arn:aws:iam::444444444444:saml-provider/sso"
+                    },
+                    "Action": "sts:AssumeRoleWithSAML"
+                  }
+                ]
+              },
+              "RolePolicyList": [
+                {
+                  "PolicyName": "shell",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Shell",
+                        "Effect": "Allow",
+                        "Action": "ssm:StartSession",
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:kms:us-east-1:444444444444:key/33333333-cccc-4ddd-8eee-000000000003",
+            "policy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "Use",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::444444444444:role/patient-app"
+                  },
+                  "Action": "kms:Decrypt",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "type": "kms:key",
+            "name": "patients key"
+          },
+          {
+            "arn": "arn:aws:s3:::scenario-patients",
+            "policy": null,
+            "blockPublicAccess": true,
+            "sensitivity": "restricted",
+            "kmsKey": "arn:aws:kms:us-east-1:444444444444:key/33333333-cccc-4ddd-8eee-000000000003"
+          },
+          {
+            "arn": "arn:aws:ec2:us-east-1:444444444444:instance/i-0f00000000000001",
+            "policy": null,
+            "type": "ec2:instance",
+            "name": "batch host",
+            "role": "arn:aws:iam::444444444444:role/batch-host"
+          }
+        ]
+      }
+    ]
+  }
+}

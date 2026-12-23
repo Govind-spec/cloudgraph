@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.env*
+# Never commit real account data
+*.snapshot.json
+/local/
+.tsbuild/

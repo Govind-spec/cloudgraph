@@ -1,0 +1,8 @@
+{
+  "name": "cloudgraph-crosscheck",
+  "private": true,
+  "type": "module",
+  "description": "Differential test against an independent IAM simulator. Kept out of the workspaces because the simulator is AGPL-licensed; nothing here is shipped or imported by CloudGraph.",
+  "scripts": { "start": "node crosscheck.ts" },
+  "dependencies": { "@cloud-copilot/iam-simulate": "0.1.173" }
+}

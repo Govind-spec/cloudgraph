@@ -1,0 +1,11 @@
+{
+  "name": "@cloudgraph/cli",
+  "version": "0.1.0",
+  "description": "Command line interface for CloudGraph: analyze, explain, diff, fix and gate IAM changes in CI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "cloudgraph": "dist/cloudgraph.mjs" },
+  "files": ["dist"],
+  "scripts": { "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/cloudgraph.mjs --log-level=warning" },
+  "dependencies": { "@cloudgraph/engine": "0.1.0" }
+}

@@ -1,0 +1,220 @@
+{
+  "id": "public-bucket",
+  "title": "\"Principal\": \"*\" that is not public",
+  "lesson": "A wildcard principal is public only if nothing else narrows it down.",
+  "difference": "A condition limits access to the organization.",
+  "expect": {
+    "rule": "EXP-01",
+    "subject": "scenario-exports"
+  },
+  "refutedBy": "Resource policy",
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "\"Principal\": \"*\" that is not public (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/exporter",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "exporter",
+              "RoleId": "AROASIMBJZCN22NYQWF6POJ",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:s3:::scenario-exports",
+            "policy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "Read",
+                  "Effect": "Allow",
+                  "Principal": "*",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::scenario-exports/*"
+                }
+              ]
+            },
+            "blockPublicAccess": false,
+            "sensitivity": "confidential"
+          }
+        ]
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "\"Principal\": \"*\" that is not public (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "444444444444",
+        "name": "production",
+        "environment": "production",
+        "authorizationDetails": {
+          "UserDetailList": [],
+          "GroupDetailList": [],
+          "RoleDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::444444444444:role/exporter",
+              "AttachedManagedPolicies": [],
+              "Tags": [],
+              "RoleName": "exporter",
+              "RoleId": "AROASIMBJZCN22NYQWF6POJ",
+              "CreateDate": "2025-07-19T09:00:00+00:00",
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "lambda.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                  }
+                ]
+              },
+              "RolePolicyList": [],
+              "InstanceProfileList": [],
+              "RoleLastUsed": {
+                "LastUsedDate": "2026-11-30T09:00:00+00:00",
+                "Region": "us-east-1"
+              }
+            }
+          ],
+          "Policies": []
+        },
+        "resources": [
+          {
+            "arn": "arn:aws:s3:::scenario-exports",
+            "policy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "Read",
+                  "Effect": "Allow",
+                  "Principal": "*",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::scenario-exports/*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:PrincipalOrgID": "o-scenario"
+                    }
+                  }
+                }
+              ]
+            },
+            "blockPublicAccess": false,
+            "sensitivity": "confidential"
+          }
+        ]
+      }
+    ],
+    "organization": {
+      "id": "o-scenario",
+      "managementAccountId": "111111111111",
+      "policies": [
+        {
+          "id": "p-full",
+          "name": "FullAWSAccess",
+          "type": "SERVICE_CONTROL_POLICY",
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "root": {
+        "id": "r-1",
+        "name": "Root",
+        "policies": [
+          "p-full"
+        ],
+        "accounts": [
+          {
+            "id": "444444444444",
+            "policies": [
+              "p-full"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

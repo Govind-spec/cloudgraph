@@ -1,0 +1,195 @@
+{
+  "id": "boundary-that-holds",
+  "title": "Self-managed policies inside a boundary",
+  "lesson": "A user who may write any policy for themselves is not necessarily an administrator. What decides is whether the boundary can be removed.",
+  "difference": "The boundary denies its own removal.",
+  "expect": {
+    "rule": "ESC-01",
+    "subject": "jules",
+    "path": [
+      "put-user-policy",
+      "remove-boundary"
+    ]
+  },
+  "refutedBy": "Permissions boundary",
+  "vulnerable": {
+    "format": "cloudgraph/v1",
+    "name": "Self-managed policies inside a boundary (vulnerable)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/jules",
+              "AttachedManagedPolicies": [],
+              "PermissionsBoundary": {
+                "PermissionsBoundaryType": "Policy",
+                "PermissionsBoundaryArn": "arn:aws:iam::666666666666:policy/sandbox-boundary"
+              },
+              "Tags": [],
+              "UserName": "jules",
+              "UserId": "AIDASIMYRFQ364BSB5I2SAK",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "own",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Own",
+                        "Effect": "Allow",
+                        "Action": [
+                          "iam:PutUserPolicy",
+                          "iam:DeleteUserPermissionsBoundary"
+                        ],
+                        "Resource": "arn:aws:iam::666666666666:user/${aws:username}"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "sandbox-boundary",
+              "PolicyId": "ANPASIMCDI3Q4BCL4MPMTKH",
+              "Arn": "arn:aws:iam::666666666666:policy/sandbox-boundary",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 0,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Sandbox",
+                        "Effect": "Allow",
+                        "Action": [
+                          "s3:*",
+                          "logs:*",
+                          "iam:*UserPolicy",
+                          "iam:*PermissionsBoundary"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\njules,arn:aws:iam::666666666666:user/jules,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ]
+  },
+  "safe": {
+    "format": "cloudgraph/v1",
+    "name": "Self-managed policies inside a boundary (safe)",
+    "asOf": "2026-12-01T09:00:00Z",
+    "region": "us-east-1",
+    "accounts": [
+      {
+        "id": "666666666666",
+        "name": "development",
+        "environment": "development",
+        "authorizationDetails": {
+          "UserDetailList": [
+            {
+              "Path": "/",
+              "Arn": "arn:aws:iam::666666666666:user/jules",
+              "AttachedManagedPolicies": [],
+              "PermissionsBoundary": {
+                "PermissionsBoundaryType": "Policy",
+                "PermissionsBoundaryArn": "arn:aws:iam::666666666666:policy/sandbox-boundary"
+              },
+              "Tags": [],
+              "UserName": "jules",
+              "UserId": "AIDASIMYRFQ364BSB5I2SAK",
+              "CreateDate": "2025-10-27T09:00:00+00:00",
+              "UserPolicyList": [
+                {
+                  "PolicyName": "own",
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Own",
+                        "Effect": "Allow",
+                        "Action": [
+                          "iam:PutUserPolicy",
+                          "iam:DeleteUserPermissionsBoundary"
+                        ],
+                        "Resource": "arn:aws:iam::666666666666:user/${aws:username}"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "GroupList": []
+            }
+          ],
+          "GroupDetailList": [],
+          "RoleDetailList": [],
+          "Policies": [
+            {
+              "PolicyName": "sandbox-boundary",
+              "PolicyId": "ANPASIMCDI3Q4BCL4MPMTKH",
+              "Arn": "arn:aws:iam::666666666666:policy/sandbox-boundary",
+              "Path": "/",
+              "DefaultVersionId": "v1",
+              "AttachmentCount": 0,
+              "IsAttachable": true,
+              "PolicyVersionList": [
+                {
+                  "Document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Sid": "Sandbox",
+                        "Effect": "Allow",
+                        "Action": [
+                          "s3:*",
+                          "logs:*",
+                          "iam:*UserPolicy",
+                          "iam:*PermissionsBoundary"
+                        ],
+                        "Resource": "*"
+                      },
+                      {
+                        "Sid": "Keep",
+                        "Effect": "Deny",
+                        "Action": "iam:*PermissionsBoundary",
+                        "Resource": "*"
+                      }
+                    ]
+                  },
+                  "VersionId": "v1",
+                  "IsDefaultVersion": true
+                }
+              ]
+            }
+          ]
+        },
+        "credentialReport": "user,arn,user_creation_time,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date\njules,arn:aws:iam::666666666666:user/jules,2025-10-27T09:00:00+00:00,true,true,false,N/A,N/A,false,N/A,N/A",
+        "resources": []
+      }
+    ]
+  }
+}
